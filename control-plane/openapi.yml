@@ -1,0 +1,313 @@
+openapi: "3.0.0"
+info:
+  version: 0.0.1
+  title: CICD Control Plane API Server
+paths:
+  /health:
+    get:
+      responses:
+        "200":
+          description: Health check endpoint
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: OK
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      operationId: getMetrics
+      tags:
+        - monitoring
+      responses:
+        "200":
+          description: Prometheus metrics
+          content:
+            text/plain:
+              schema:
+                type: string
+  /v0/dryrun:
+    get:
+      summary: Dryrun pipeline
+      operationId: getV0Dryrun
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunConfiguration"
+      responses:
+        "200":
+          description: Successful dryrun
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v0/run:
+    post:
+      summary: Run the CI/CD pipeline v0 (base implementation)
+      description: Each job is run in a separate container (worker).
+        The scripts in each job are run with Docker-in-Docker within the worker.
+      operationId: postV0Run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunRequestBody"
+      responses:
+        "200":
+          description: Successful run
+          content:
+            application/json:
+              schema:
+                type: object
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/run:
+    post:
+      summary: Run the CI/CD pipeline v1
+      description: Each parallel job is run in a separate container (worker).
+        On completion, workers will be saved in a worker pool for reuse.
+      operationId: postV1Run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunRequestBody"
+      responses:
+        "200":
+          description: Successful run
+          content:
+            application/json:
+              schema:
+                type: object
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v2/run:
+    post:
+      summary: Run the CI/CD pipeline v2
+      description: Each worker runs as a separate Kubernetes Job
+      operationId: postV2Run
+      parameters:
+        - name: useCache
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: When true, uses the action cache.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunRequestBody"
+      responses:
+        "200":
+          description: Successful run
+          content:
+            application/json:
+              schema:
+                type: object
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v3/run:
+    post:
+      summary: Run the CI/CD pipeline v3
+      description: Each CI/CD pipeline executions will run a Kubernetes Job, which applies Coarse Parallel Processing Using a Work Queue
+      operationId: postV3Run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunRequestBody"
+      responses:
+        "200":
+          description: Successful run
+          content:
+            application/json:
+              schema:
+                type: object
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v0/cache/verify:
+    post:
+      summary: Verify cached commit is latest
+      description: Check whether the cached commit for a pipeline is still the latest on the branch
+      operationId: postV0CacheVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CacheVerifyRequestBody"
+      responses:
+        "200":
+          description: Cache verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CacheVerifyResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "Internal server error"
+
+    RunRequestBody:
+      type: object
+      required:
+        - repository
+        - branch
+        - commit
+        - configuration
+      properties:
+        repository:
+          type: string
+          example: "cicd"
+        branch:
+          type: string
+          example: "main"
+        commit:
+          type: string
+          example: "latest"
+        configuration:
+          $ref: "#/components/schemas/RunConfiguration"
+
+    RunConfiguration:
+      type: object
+      required:
+        - apiVersion
+        - pipeline
+        - stages
+      properties:
+        apiVersion:
+          type: string
+          example: "v0"
+        pipeline:
+          $ref: "#/components/schemas/Pipeline"
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Stage"
+
+    Pipeline:
+      type: object
+      required:
+        - name
+        - description
+      properties:
+        name:
+          type: string
+          example: "default"
+        description:
+          type: string
+          example: "Default build for nightly builds"
+
+    Stage:
+      type: object
+      required:
+        - name
+        - jobs
+      properties:
+        name:
+          type: string
+          example: "build"
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+
+    Job:
+      type: object
+      required:
+        - id
+        - name
+        - image
+        - script
+      properties:
+        id:
+          type: string
+          example: "repo_pipeline_stage_job"
+        name:
+          type: string
+          example: "compile"
+        image:
+          type: string
+          example: "gradle:jdk21-corretto"
+        script:
+          type: array
+          items:
+            type: string
+          example: ["gradle build"]
+        needs:
+          type: array
+          items:
+            type: string
+          example: ["statics"]
+
+    CacheVerifyRequestBody:
+      type: object
+      required:
+        - repository
+        - branch
+        - commit
+        - pipeline
+      properties:
+        repository:
+          type: string
+        branch:
+          type: string
+        commit:
+          type: string
+        pipeline:
+          type: string
+
+    CacheVerifyResponse:
+      type: object
+      required:
+        - isLatest
+      properties:
+        isLatest:
+          type: boolean

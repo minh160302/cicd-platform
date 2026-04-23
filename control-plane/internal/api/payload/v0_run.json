@@ -1,0 +1,43 @@
+{
+  "configuration": {
+    "apiVersion": "v0",
+    "pipeline": {
+      "name": "CI",
+      "description": "Default CI pipeline"
+    },
+    "stages": [
+      {
+        "name": "ci",
+        "jobs": [
+          {
+            "id": "CI_ci_compile",
+            "name": "compile",
+            "image": "golang:1.24.5",
+            "script": ["echo \"Compile project\"", "make build"]
+          },
+          {
+            "id": "CI_ci_test",
+            "name": "test",
+            "image": "golang:1.24.5",
+            "script": ["echo 'Run tests'", "make test"],
+            "needs": ["compile"]
+          },
+          {
+            "id": "CI_ci_lint",
+            "name": "lint",
+            "image": "golang:1.24.5-alpine",
+            "script": [
+              "echo 'Check lint'",
+              "wget -O- -nv https://golangci-lint.run/install.sh | sh -s v2.8.0",
+              "make lint"
+            ],
+            "needs": ["compile"]
+          }
+        ]
+      }
+    ]
+  },
+  "repository": "github.com/CS7580-SEA-2025/cli-minh160302",
+  "branch": "main",
+  "commit": "latest"
+}

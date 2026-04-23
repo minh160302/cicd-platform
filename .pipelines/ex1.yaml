@@ -1,0 +1,69 @@
+apiVersion: v0
+
+pipeline:
+  name: example1
+  description: Complicated scenario 1
+
+stages:
+  - s1
+  - s2
+  - s3
+
+j1:
+  stage: s1
+  image: golang:1.25.6-alpine
+  script:
+    - echo j1
+
+j2:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j1]
+  script:
+    - echo j2
+
+j3:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j2, j4]
+  script:
+    - echo j3
+
+j4:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j1]
+  script:
+    - echo j4
+
+j5:
+  stage: s2
+  image: golang:1.25.6-alpine
+  script:
+    - echo j5
+
+j6:
+  stage: s2
+  image: golang:1.25.6-alpine
+  needs: [j5]
+  script:
+    - echo j6
+
+j7:
+  stage: s3
+  image: golang:1.25.6-alpine
+  script:
+    - echo j7
+
+j8:
+  stage: s1
+  image: golang:1.25.6-alpine
+  script:
+    - echo j8
+
+j9:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j8]
+  script:
+    - echo j9

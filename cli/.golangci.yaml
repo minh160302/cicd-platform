@@ -1,0 +1,48 @@
+version: "2"
+
+linters:
+  # disable:
+  #   - errcheck
+  enable:
+    - asciicheck
+    - bodyclose
+    - copyloopvar
+    - funcorder
+    - funlen
+    - errcheck
+    - gocheckcompilerdirectives
+    - goconst
+    - ineffassign
+    - intrange
+    - mnd
+    - predeclared
+    - promlinter
+    - reassign
+    - spancheck # checks for mistakes with OpenTelemetry/Census spans
+    - staticcheck
+    - unconvert
+    - unparam
+    - unqueryvet
+    - unused
+    - wastedassign
+    - whitespace
+    - wsl_v5
+  settings:
+    funcorder:
+      # Checks if the exported methods of a structure are placed before the non-exported ones.
+      struct-method: false
+    funlen:
+      lines: 60
+      statements: 40
+      ignore-comments: true
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - funlen
+          - goconst

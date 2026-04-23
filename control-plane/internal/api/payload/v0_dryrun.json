@@ -1,0 +1,59 @@
+{
+  "apiVersion": "v0",
+  "pipeline": {
+    "name": "default",
+    "description": "Default build for nightly builds"
+  },
+  "stages": [
+    {
+      "name": "build",
+      "jobs": [
+        {
+          "name": "compile",
+          "image": "gradle:jdk21-corretto",
+          "script": ["gradle build"]
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "jobs": [
+        {
+          "name": "statics",
+          "image": "gradle:jdk21-corretto",
+          "script": [
+            "gradle checkstyleMain",
+            "gradle checkstyleTest",
+            "gradle spotbugsMain"
+          ]
+        },
+        {
+          "name": "tests",
+          "image": "gradle:jdk21-corretto",
+          "needs": ["statics"],
+          "script": ["gradle test jacocoTestReport"]
+        }
+      ]
+    },
+    {
+      "name": "doc",
+      "jobs": [
+        {
+          "name": "docs",
+          "image": "gradle:jdk21-corretto",
+          "script": ["gradle javadoc"]
+        }
+      ]
+    },
+    {
+      "name": "deploy",
+      "jobs": [
+        {
+          "name": "package",
+          "image": "gradle:jdk21-corretto",
+          "script": ["gradle assembleDist"]
+        }
+      ]
+    }
+  ]
+}

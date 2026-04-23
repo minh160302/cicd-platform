@@ -1,0 +1,30 @@
+apiVersion: v2
+
+trigger:
+- url: github.com/CS7580-SEA-SP26/ts-team-test-1
+  branch: main
+  pipelines:
+    - default
+
+pipeline:
+  name: simple
+  description: simple pipeline
+
+stages:
+  - s1
+
+j1:
+  stage: s1
+  image: golang:1.25.6-alpine
+  script:
+    - echo j1
+
+j2:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j1]
+  script:
+    - echo j2
+  # upload: # optional
+  #   - name: control-plane-coverage
+  #     path: control-plane/coverage.html

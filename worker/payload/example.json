@@ -1,0 +1,14 @@
+{
+  "repository": "github.com/CS7580-SEA-2025/cli-minh160302",
+  "branch": "main",
+  "commit": "latest",
+  "configuration": {
+    "pipeline": "CI",
+    "stage": "ci",
+    "job": {
+      "name": "compile",
+      "image": "golang:1.24.5",
+      "script": ["echo \"Compile project\"", "make build"]
+    }
+  }
+}

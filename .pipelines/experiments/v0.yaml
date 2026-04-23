@@ -1,0 +1,61 @@
+apiVersion: v0
+
+pipeline:
+  name: v0
+  description: This pipeline uses v0 run API
+
+stages:
+  - s1
+
+j1:
+  stage: s1
+  image: golang:1.25.6-alpine
+  script:
+    - echo j1
+
+j2:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j1]
+  script:
+    - echo j2
+j3:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j1]
+  script:
+    - echo j3
+
+j4:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j2]
+  script:
+    - echo j4
+
+j5:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j3]
+  script:
+    - echo j5
+
+j6:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j4, j5]
+  script:
+    - echo j6
+
+j7:
+  stage: s1
+  image: golang:1.25.6-alpine
+  script:
+    - echo j7
+
+j8:
+  stage: s1
+  image: golang:1.25.6-alpine
+  needs: [j7]
+  script:
+    - echo j8
